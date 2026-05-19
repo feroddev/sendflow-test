@@ -6,15 +6,55 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    function isOwner(userId) {
-      return isAuthenticated() && request.auth.uid == userId;
+    function memberDocumentId(clientId) {
+      return request.auth.uid + '_' + clientId;
     }
 
-    match /broadcasts/{broadcastId} {
-      allow read: if isAuthenticated();
+    function isClientMember(clientId) {
+      return isAuthenticated() &&
+        exists(/databases/$(database)/documents/clientMembers/$(memberDocumentId(clientId)));
+    }
+
+    function resourceBelongsToMemberClient() {
+      return isClientMember(resource.data.clientId);
+    }
+
+    function requestBelongsToMemberClient() {
+      return isClientMember(request.resource.data.clientId);
+    }
+
+    match /clients/{clientId} {
+      allow read: if isClientMember(clientId);
       allow create: if isAuthenticated()
         && request.resource.data.createdBy == request.auth.uid;
-      allow update, delete: if isOwner(resource.data.createdBy);
+      allow update: if isClientMember(clientId);
+      allow delete: if false;
+    }
+
+    match /clientMembers/{memberId} {
+      allow read: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow create: if isAuthenticated()
+        && request.resource.data.userId == request.auth.uid
+        && memberId == memberDocumentId(request.resource.data.clientId);
+      allow update, delete: if false;
+    }
+
+    match /connections/{connectionId} {
+      allow read: if resourceBelongsToMemberClient();
+      allow create: if requestBelongsToMemberClient();
+      allow update, delete: if resourceBelongsToMemberClient();
+    }
+
+    match /contacts/{contactId} {
+      allow read: if resourceBelongsToMemberClient();
+      allow create: if requestBelongsToMemberClient();
+      allow update, delete: if resourceBelongsToMemberClient();
+    }
+
+    match /messages/{messageId} {
+      allow read: if resourceBelongsToMemberClient();
+      allow create: if requestBelongsToMemberClient();
+      allow update, delete: if resourceBelongsToMemberClient();
     }
 
     match /{document=**} {
