@@ -1,15 +1,12 @@
 import Alert from '@mui/material/Alert';
-import Button from '@mui/material/Button';
 import Checkbox from '@mui/material/Checkbox';
-import Dialog from '@mui/material/Dialog';
-import DialogActions from '@mui/material/DialogActions';
-import DialogContent from '@mui/material/DialogContent';
-import DialogTitle from '@mui/material/DialogTitle';
 import FormControl from '@mui/material/FormControl';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import FormGroup from '@mui/material/FormGroup';
 import FormLabel from '@mui/material/FormLabel';
+import Paper from '@mui/material/Paper';
 import TextField from '@mui/material/TextField';
+import Typography from '@mui/material/Typography';
 import { useEffect, useState, type FormEvent } from 'react';
 import {
   createMessage,
@@ -19,6 +16,7 @@ import type { Contact } from '@/features/contacts/types/contact.types';
 import type { Message } from '@/features/messages/types/message.types';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useClient } from '@/features/client/hooks/useClient';
+import { FormDialog } from '@/shared/components/FormDialog';
 
 type MessageFormDialogProps = {
   open: boolean;
@@ -78,7 +76,7 @@ export function MessageFormDialog({
     if (!activeClientId || !user) return;
 
     if (!selectedContactIds.length) {
-      setError('Select at least one contact.');
+      setError('Selecione pelo menos um contato.');
       return;
     }
 
@@ -86,7 +84,7 @@ export function MessageFormDialog({
       scheduleEnabled && scheduledAt ? new Date(scheduledAt) : null;
 
     if (scheduleEnabled && (!scheduledDate || Number.isNaN(scheduledDate.getTime()))) {
-      setError('Provide a valid schedule date.');
+      setError('Informe uma data de agendamento válida.');
       return;
     }
 
@@ -112,16 +110,38 @@ export function MessageFormDialog({
   }
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
-      <form onSubmit={handleSubmit}>
-        <DialogTitle>
-          {isEditing ? 'Edit message' : 'Send message (fake dispatch)'}
-        </DialogTitle>
-        <DialogContent className="flex flex-col gap-4 pt-2">
-          {error && <Alert severity="error">{error}</Alert>}
+    <FormDialog
+      open={open}
+      onClose={onClose}
+      onSubmit={handleSubmit}
+      title={isEditing ? 'Editar mensagem' : 'Enviar mensagem (envio simulado)'}
+      submitLabel={isEditing ? 'Salvar' : 'Enviar'}
+      isSubmitting={isSubmitting}
+      isSubmitDisabled={!contacts.length}
+      maxWidth="md"
+      scroll="paper"
+    >
+      {error && <Alert severity="error">{error}</Alert>}
 
-          <FormControl component="fieldset" variant="standard">
-            <FormLabel component="legend">Recipients</FormLabel>
+      <FormControl component="fieldset" variant="standard" fullWidth>
+        <FormLabel component="legend" sx={{ fontWeight: 600, mb: 1 }}>
+          Destinatários
+        </FormLabel>
+        <Paper
+          variant="outlined"
+          sx={{
+            p: 1.5,
+            maxHeight: 200,
+            overflow: 'auto',
+            borderRadius: 2,
+            bgcolor: 'grey.50',
+          }}
+        >
+          {!contacts.length ? (
+            <Typography variant="body2" color="text.secondary">
+              Adicione contatos antes de enviar mensagens.
+            </Typography>
+          ) : (
             <FormGroup>
               {contacts.map((contact) => (
                 <FormControlLabel
@@ -136,55 +156,42 @@ export function MessageFormDialog({
                 />
               ))}
             </FormGroup>
-          </FormControl>
-
-          {!contacts.length && (
-            <Alert severity="info">Add contacts before sending messages.</Alert>
           )}
+        </Paper>
+      </FormControl>
 
-          <TextField
-            label="Message"
-            value={content}
-            onChange={(event) => setContent(event.target.value)}
-            required
-            fullWidth
-            multiline
-            minRows={3}
+      <TextField
+        label="Mensagem"
+        value={content}
+        onChange={(event) => setContent(event.target.value)}
+        required
+        fullWidth
+        multiline
+        minRows={4}
+        placeholder="Digite o texto da mensagem..."
+      />
+
+      <FormControlLabel
+        control={
+          <Checkbox
+            checked={scheduleEnabled}
+            onChange={(event) => setScheduleEnabled(event.target.checked)}
           />
+        }
+        label="Agendar para depois"
+      />
 
-          <FormControlLabel
-            control={
-              <Checkbox
-                checked={scheduleEnabled}
-                onChange={(event) => setScheduleEnabled(event.target.checked)}
-              />
-            }
-            label="Schedule for later"
-          />
-
-          {scheduleEnabled && (
-            <TextField
-              label="Scheduled at"
-              type="datetime-local"
-              value={scheduledAt}
-              onChange={(event) => setScheduledAt(event.target.value)}
-              required
-              fullWidth
-              InputLabelProps={{ shrink: true }}
-            />
-          )}
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={onClose}>Cancel</Button>
-          <Button
-            type="submit"
-            variant="contained"
-            disabled={isSubmitting || !contacts.length}
-          >
-            {isSubmitting ? 'Saving...' : isEditing ? 'Save' : 'Send'}
-          </Button>
-        </DialogActions>
-      </form>
-    </Dialog>
+      {scheduleEnabled && (
+        <TextField
+          label="Agendada para"
+          type="datetime-local"
+          value={scheduledAt}
+          onChange={(event) => setScheduledAt(event.target.value)}
+          required
+          fullWidth
+          InputLabelProps={{ shrink: true }}
+        />
+      )}
+    </FormDialog>
   );
 }

@@ -4,10 +4,9 @@ import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import IconButton from '@mui/material/IconButton';
-import Paper from '@mui/material/Paper';
 import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
-import Typography from '@mui/material/Typography';
+import Tooltip from '@mui/material/Tooltip';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ROUTES } from '@/core/config/routes';
@@ -21,12 +20,14 @@ import { deleteMessage } from '@/features/messages/services/messageService';
 import type { Message, MessageStatusFilter } from '@/features/messages/types/message.types';
 import { useClient } from '@/features/client/hooks/useClient';
 import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
+import { ListCard } from '@/shared/components/ListCard';
+import { PageHeader } from '@/shared/components/PageHeader';
 import { PageLoader } from '@/shared/components/PageLoader';
 
 const FILTER_TABS: { label: string; value: MessageStatusFilter }[] = [
-  { label: 'All', value: 'all' },
-  { label: 'Sent', value: 'sent' },
-  { label: 'Scheduled', value: 'scheduled' },
+  { label: 'Todas', value: 'all' },
+  { label: 'Enviadas', value: 'sent' },
+  { label: 'Agendadas', value: 'scheduled' },
 ];
 
 export function MessagesPage() {
@@ -79,53 +80,64 @@ export function MessagesPage() {
   }
 
   if (isLoadingConnection) {
-    return <PageLoader label="Loading connection..." />;
+    return <PageLoader label="Carregando conexão..." />;
   }
 
   if (!connection || connection.clientId !== activeClientId) {
-    return <Alert severity="error">Connection not found or access denied.</Alert>;
+    return <Alert severity="error">Conexão não encontrada ou acesso negado.</Alert>;
   }
 
+  const newMessageButton = (
+    <Button
+      variant="contained"
+      startIcon={<AddIcon />}
+      onClick={() => setIsFormOpen(true)}
+      disabled={!contacts.length}
+    >
+      Nova mensagem
+    </Button>
+  );
+
   return (
-    <Box className="flex flex-col gap-4">
-      <Box className="flex flex-wrap items-center justify-between gap-3">
-        <Box className="flex items-center gap-2">
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+      <PageHeader
+        title="Mensagens"
+        subtitle={`${connection.name} · envio simulado`}
+        leading={
           <IconButton
             component={Link}
             to={ROUTES.connectionDetail(connection.id)}
-            aria-label="Back"
+            aria-label="Voltar"
+            sx={{ mt: 0.5 }}
           >
             <ArrowBackIcon />
           </IconButton>
-          <div>
-            <Typography variant="h5" className="font-semibold">
-              Messages
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              {connection.name} · fake dispatch
-            </Typography>
-          </div>
-        </Box>
-        <Button
-          variant="contained"
-          startIcon={<AddIcon />}
-          onClick={() => setIsFormOpen(true)}
-          disabled={!contacts.length}
-        >
-          New message
-        </Button>
-      </Box>
+        }
+        actions={
+          !contacts.length ? (
+            <Tooltip title="Adicione contatos antes de enviar mensagens">
+              <span>{newMessageButton}</span>
+            </Tooltip>
+          ) : (
+            newMessageButton
+          )
+        }
+      />
 
       <Tabs
         value={statusFilter}
         onChange={(_, value: MessageStatusFilter) => setStatusFilter(value)}
+        sx={{
+          minHeight: 44,
+          '& .MuiTabs-indicator': { height: 3, borderRadius: '3px 3px 0 0' },
+        }}
       >
         {FILTER_TABS.map((tab) => (
           <Tab key={tab.value} label={tab.label} value={tab.value} />
         ))}
       </Tabs>
 
-      <Paper className="p-4 shadow-sm">
+      <ListCard>
         <MessageList
           messages={messages}
           contacts={contacts}
@@ -137,7 +149,7 @@ export function MessagesPage() {
           }}
           onDelete={setMessageToDelete}
         />
-      </Paper>
+      </ListCard>
 
       <MessageFormDialog
         open={isFormOpen}
@@ -149,8 +161,8 @@ export function MessagesPage() {
 
       <ConfirmDialog
         open={Boolean(messageToDelete)}
-        title="Delete message"
-        description="This message will be permanently removed."
+        title="Excluir mensagem"
+        description="Esta mensagem será removida permanentemente."
         onClose={() => setMessageToDelete(null)}
         onConfirm={handleDelete}
         isLoading={isDeleting}

@@ -8,9 +8,15 @@ import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import ListItemText from '@mui/material/ListItemText';
 import Skeleton from '@mui/material/Skeleton';
-import Typography from '@mui/material/Typography';
 import type { Contact } from '@/features/contacts/types/contact.types';
-import type { Message } from '@/features/messages/types/message.types';
+import type { Message, MessageStatus } from '@/features/messages/types/message.types';
+import { EmptyState } from '@/shared/components/EmptyState';
+import { interactiveListItemSx } from '@/shared/styles/listItemStyles';
+
+const MESSAGE_STATUS_LABELS: Record<MessageStatus, string> = {
+  sent: 'Enviada',
+  scheduled: 'Agendada',
+};
 
 type MessageListProps = {
   messages: Message[];
@@ -26,7 +32,7 @@ const formatContactNames = (contactIds: string[], contacts: Contact[]) => {
     .map((id) => contacts.find((contact) => contact.id === id)?.name)
     .filter(Boolean);
 
-  return names.length ? names.join(', ') : 'No recipients';
+  return names.length ? names.join(', ') : 'Sem destinatários';
 };
 
 export function MessageList({
@@ -43,16 +49,19 @@ export function MessageList({
 
   if (isLoading) {
     return (
-      <Box className="flex flex-col gap-2">
-        <Skeleton variant="rounded" height={72} />
-        <Skeleton variant="rounded" height={72} />
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+        <Skeleton variant="rounded" height={88} />
+        <Skeleton variant="rounded" height={88} />
       </Box>
     );
   }
 
   if (!messages.length) {
     return (
-      <Typography color="text.secondary">No messages for this filter.</Typography>
+      <EmptyState
+        title="Nenhuma mensagem"
+        description="Não há mensagens para o filtro selecionado."
+      />
     );
   }
 
@@ -61,41 +70,82 @@ export function MessageList({
       {messages.map((message) => (
         <ListItem
           key={message.id}
-          className="mb-2 flex-col items-start rounded-lg border border-slate-200"
           alignItems="flex-start"
+          sx={{
+            ...interactiveListItemSx,
+            alignItems: 'flex-start',
+            pr: 2,
+            '& .MuiListItemSecondaryAction-root': {
+              top: 12,
+              transform: 'none',
+              display: 'flex',
+              alignItems: 'flex-start',
+            },
+          }}
           secondaryAction={
-            <Box>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.25 }}>
               {message.status === 'scheduled' && (
-                <IconButton aria-label="Edit message" onClick={() => onEdit(message)}>
+                <IconButton
+                  aria-label="Editar mensagem"
+                  onClick={() => onEdit(message)}
+                  size="small"
+                >
                   <EditIcon fontSize="small" />
                 </IconButton>
               )}
               <IconButton
-                aria-label="Delete message"
+                aria-label="Excluir mensagem"
                 onClick={() => onDelete(message)}
+                size="small"
+                color="error"
               >
                 <DeleteIcon fontSize="small" />
               </IconButton>
             </Box>
           }
         >
-          <Box className="mb-1 flex w-full flex-wrap items-center gap-2">
-            <Chip
-              size="small"
-              label={message.status}
-              color={message.status === 'sent' ? 'success' : 'warning'}
-            />
-            <Typography variant="caption" color="text.secondary">
-              {message.status === 'scheduled' && message.scheduledAt
-                ? `Scheduled: ${message.scheduledAt.toLocaleString()}`
-                : message.sentAt
-                  ? `Sent: ${message.sentAt.toLocaleString()}`
-                  : `Created: ${message.createdAt.toLocaleString()}`}
-            </Typography>
-          </Box>
           <ListItemText
-            primary={message.content}
-            secondary={`To: ${formatContactNames(message.contactIds, contacts)}`}
+            sx={{ pr: message.status === 'scheduled' ? 10 : 6, m: 0 }}
+            primary={
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+                <Box
+                  sx={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    alignItems: 'center',
+                    gap: 1,
+                  }}
+                >
+                  <Chip
+                    size="small"
+                    label={MESSAGE_STATUS_LABELS[message.status]}
+                    color={message.status === 'sent' ? 'success' : 'warning'}
+                  />
+                  <Box
+                    component="span"
+                    sx={{ typography: 'caption', color: 'text.secondary' }}
+                  >
+                    {message.status === 'scheduled' && message.scheduledAt
+                      ? `Agendada: ${message.scheduledAt.toLocaleString('pt-BR')}`
+                      : message.sentAt
+                        ? `Enviada: ${message.sentAt.toLocaleString('pt-BR')}`
+                        : `Criada: ${message.createdAt.toLocaleString('pt-BR')}`}
+                  </Box>
+                </Box>
+                <Box
+                  component="span"
+                  sx={{
+                    whiteSpace: 'pre-wrap',
+                    wordBreak: 'break-word',
+                    fontWeight: 500,
+                    color: 'text.primary',
+                  }}
+                >
+                  {message.content}
+                </Box>
+              </Box>
+            }
+            secondary={`Para: ${formatContactNames(message.contactIds, contacts)}`}
           />
         </ListItem>
       ))}

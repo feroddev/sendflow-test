@@ -19,23 +19,23 @@ export function ConfirmDialog({
   open,
   title,
   description,
-  confirmLabel = 'Delete',
+  confirmLabel = 'Excluir',
   isLoading = false,
   onConfirm,
   onClose,
 }: ConfirmDialogProps) {
   return (
-    <Dialog open={open} onClose={onClose}>
+    <Dialog open={open} onClose={onClose} maxWidth="xs" fullWidth>
       <DialogTitle>{title}</DialogTitle>
-      <DialogContent>
+      <DialogContent sx={{ overflow: 'visible', pt: 1 }}>
         <DialogContentText>{description}</DialogContentText>
       </DialogContent>
       <DialogActions>
         <Button onClick={onClose} disabled={isLoading}>
-          Cancel
+          Cancelar
         </Button>
         <Button color="error" variant="contained" onClick={onConfirm} disabled={isLoading}>
-          {isLoading ? 'Deleting...' : confirmLabel}
+          {isLoading ? 'Excluindo...' : confirmLabel}
         </Button>
       </DialogActions>
     </Dialog>
