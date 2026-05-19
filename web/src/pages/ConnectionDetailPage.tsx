@@ -1,15 +1,14 @@
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import SendIcon from '@mui/icons-material/Send';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
 import IconButton from '@mui/material/IconButton';
-import Tab from '@mui/material/Tab';
-import Tabs from '@mui/material/Tabs';
 import Typography from '@mui/material/Typography';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ROUTES } from '@/core/config/routes';
 import { ContactPanel } from '@/features/contacts/components/ContactPanel';
-import { MessagePanel } from '@/features/messages/components/MessagePanel';
 import { getConnectionById } from '@/features/connections/services/connectionService';
 import { useClient } from '@/features/client/hooks/useClient';
 import type { Connection } from '@/features/connections/types/connection.types';
@@ -20,7 +19,6 @@ export function ConnectionDetailPage() {
   const { activeClientId } = useClient();
   const [connection, setConnection] = useState<Connection | null>(null);
   const [isLoadingConnection, setIsLoadingConnection] = useState(true);
-  const [tab, setTab] = useState(0);
 
   useEffect(() => {
     if (!connectionId) return;
@@ -51,29 +49,26 @@ export function ConnectionDetailPage() {
 
   return (
     <Box className="flex flex-col gap-4">
-      <Box className="flex items-center gap-2">
-        <IconButton component={Link} to={ROUTES.connections} aria-label="Back">
-          <ArrowBackIcon />
-        </IconButton>
-        <div>
+      <Box className="flex flex-wrap items-center justify-between gap-3">
+        <Box className="flex items-center gap-2">
+          <IconButton component={Link} to={ROUTES.connections} aria-label="Back">
+            <ArrowBackIcon />
+          </IconButton>
           <Typography variant="h5" className="font-semibold">
             {connection.name}
           </Typography>
-          {connection.description && (
-            <Typography variant="body2" color="text.secondary">
-              {connection.description}
-            </Typography>
-          )}
-        </div>
+        </Box>
+        <Button
+          component={Link}
+          to={ROUTES.connectionMessages(connection.id)}
+          variant="contained"
+          startIcon={<SendIcon />}
+        >
+          Messages
+        </Button>
       </Box>
 
-      <Tabs value={tab} onChange={(_, value) => setTab(value)}>
-        <Tab label="Contacts" />
-        <Tab label="Messages" />
-      </Tabs>
-
-      {tab === 0 && <ContactPanel connectionId={connection.id} />}
-      {tab === 1 && <MessagePanel connectionId={connection.id} />}
+      <ContactPanel connectionId={connection.id} />
     </Box>
   );
 }

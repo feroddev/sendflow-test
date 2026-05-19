@@ -1,18 +1,25 @@
 import {
   addDoc,
   collection,
+  deleteDoc,
   doc,
   getDoc,
   orderBy,
   query,
+  Timestamp,
+  updateDoc,
   where,
 } from 'firebase/firestore';
 import { COLLECTIONS } from '@/core/config/collections';
 import { getFirestoreInstance } from '@/core/firebase/firestore';
-import { toConnectionFirestore } from '@/features/connections/mappers/connectionMappers';
+import {
+  mapConnectionDocument,
+  toConnectionFirestore,
+} from '@/features/connections/mappers/connectionMappers';
 import type {
   Connection,
   CreateConnectionInput,
+  UpdateConnectionInput,
 } from '@/features/connections/types/connection.types';
 
 export const buildConnectionsQuery = (clientId: string) =>
@@ -30,16 +37,7 @@ export const getConnectionById = async (
   );
 
   if (!snapshot.exists()) return null;
-
-  const data = snapshot.data();
-  return {
-    id: snapshot.id,
-    clientId: data.clientId,
-    name: data.name,
-    description: data.description,
-    createdAt: data.createdAt.toDate(),
-    updatedAt: data.updatedAt.toDate(),
-  };
+  return mapConnectionDocument(snapshot);
 };
 
 export const createConnection = async (
@@ -47,25 +45,34 @@ export const createConnection = async (
   input: CreateConnectionInput,
 ): Promise<Connection> => {
   const now = new Date();
-  const payload = toConnectionFirestore({
+  const connection: Omit<Connection, 'id'> = {
     clientId,
     name: input.name.trim(),
-    description: input.description?.trim(),
-    createdAt: now,
-    updatedAt: now,
-  });
-
-  const docRef = await addDoc(
-    collection(getFirestoreInstance(), COLLECTIONS.connections),
-    payload,
-  );
-
-  return {
-    id: docRef.id,
-    clientId,
-    name: input.name.trim(),
-    description: input.description?.trim(),
     createdAt: now,
     updatedAt: now,
   };
+
+  const docRef = await addDoc(
+    collection(getFirestoreInstance(), COLLECTIONS.connections),
+    toConnectionFirestore(connection),
+  );
+
+  return { id: docRef.id, ...connection };
+};
+
+export const updateConnection = async (
+  connectionId: string,
+  input: UpdateConnectionInput,
+): Promise<void> => {
+  const ref = doc(getFirestoreInstance(), COLLECTIONS.connections, connectionId);
+  await updateDoc(ref, {
+    name: input.name.trim(),
+    updatedAt: Timestamp.fromDate(new Date()),
+  });
+};
+
+export const deleteConnection = async (connectionId: string): Promise<void> => {
+  await deleteDoc(
+    doc(getFirestoreInstance(), COLLECTIONS.connections, connectionId),
+  );
 };

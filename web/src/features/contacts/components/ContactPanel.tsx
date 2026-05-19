@@ -1,7 +1,10 @@
 import AddIcon from '@mui/icons-material/Add';
+import DeleteIcon from '@mui/icons-material/Delete';
+import EditIcon from '@mui/icons-material/Edit';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
+import IconButton from '@mui/material/IconButton';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import ListItemText from '@mui/material/ListItemText';
@@ -11,6 +14,9 @@ import Typography from '@mui/material/Typography';
 import { useState } from 'react';
 import { ContactFormDialog } from '@/features/contacts/components/ContactFormDialog';
 import { useContacts } from '@/features/contacts/hooks/useContacts';
+import { deleteContact } from '@/features/contacts/services/contactService';
+import type { Contact } from '@/features/contacts/types/contact.types';
+import { ConfirmDialog } from '@/shared/components/ConfirmDialog';
 
 type ContactPanelProps = {
   connectionId: string;
@@ -19,6 +25,25 @@ type ContactPanelProps = {
 export function ContactPanel({ connectionId }: ContactPanelProps) {
   const { data: contacts, isLoading, error } = useContacts(connectionId);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [editingContact, setEditingContact] = useState<Contact | null>(null);
+  const [contactToDelete, setContactToDelete] = useState<Contact | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  function handleCloseDialog() {
+    setIsDialogOpen(false);
+    setEditingContact(null);
+  }
+
+  async function handleDelete() {
+    if (!contactToDelete) return;
+    setIsDeleting(true);
+    try {
+      await deleteContact(contactToDelete.id);
+      setContactToDelete(null);
+    } finally {
+      setIsDeleting(false);
+    }
+  }
 
   return (
     <Paper className="p-4 shadow-sm">
@@ -52,12 +77,27 @@ export function ContactPanel({ connectionId }: ContactPanelProps) {
           <ListItem
             key={contact.id}
             className="mb-2 rounded-lg border border-slate-200"
-            disableGutters
+            secondaryAction={
+              <Box>
+                <IconButton
+                  aria-label="Edit contact"
+                  onClick={() => {
+                    setEditingContact(contact);
+                    setIsDialogOpen(true);
+                  }}
+                >
+                  <EditIcon fontSize="small" />
+                </IconButton>
+                <IconButton
+                  aria-label="Delete contact"
+                  onClick={() => setContactToDelete(contact)}
+                >
+                  <DeleteIcon fontSize="small" />
+                </IconButton>
+              </Box>
+            }
           >
-            <ListItemText
-              primary={contact.name}
-              secondary={[contact.phone, contact.email].filter(Boolean).join(' · ')}
-            />
+            <ListItemText primary={contact.name} secondary={contact.phone} />
           </ListItem>
         ))}
       </List>
@@ -65,7 +105,17 @@ export function ContactPanel({ connectionId }: ContactPanelProps) {
       <ContactFormDialog
         open={isDialogOpen}
         connectionId={connectionId}
-        onClose={() => setIsDialogOpen(false)}
+        contact={editingContact}
+        onClose={handleCloseDialog}
+      />
+
+      <ConfirmDialog
+        open={Boolean(contactToDelete)}
+        title="Delete contact"
+        description="This contact will be permanently removed."
+        onClose={() => setContactToDelete(null)}
+        onConfirm={handleDelete}
+        isLoading={isDeleting}
       />
     </Paper>
   );

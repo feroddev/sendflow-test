@@ -4,23 +4,35 @@ import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import DialogTitle from '@mui/material/DialogTitle';
 import TextField from '@mui/material/TextField';
-import { useState, type FormEvent } from 'react';
-import { createConnection } from '@/features/connections/services/connectionService';
+import { useEffect, useState, type FormEvent } from 'react';
+import {
+  createConnection,
+  updateConnection,
+} from '@/features/connections/services/connectionService';
+import type { Connection } from '@/features/connections/types/connection.types';
 import { useClient } from '@/features/client/hooks/useClient';
 
 type ConnectionFormDialogProps = {
   open: boolean;
+  connection?: Connection | null;
   onClose: () => void;
 };
 
 export function ConnectionFormDialog({
   open,
+  connection,
   onClose,
 }: ConnectionFormDialogProps) {
   const { activeClientId } = useClient();
   const [name, setName] = useState('');
-  const [description, setDescription] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const isEditing = Boolean(connection);
+
+  useEffect(() => {
+    if (open) {
+      setName(connection?.name ?? '');
+    }
+  }, [open, connection]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -28,9 +40,11 @@ export function ConnectionFormDialog({
 
     setIsSubmitting(true);
     try {
-      await createConnection(activeClientId, { name, description });
-      setName('');
-      setDescription('');
+      if (connection) {
+        await updateConnection(connection.id, { name });
+      } else {
+        await createConnection(activeClientId, { name });
+      }
       onClose();
     } finally {
       setIsSubmitting(false);
@@ -40,28 +54,21 @@ export function ConnectionFormDialog({
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
       <form onSubmit={handleSubmit}>
-        <DialogTitle>New connection</DialogTitle>
-        <DialogContent className="flex flex-col gap-4 pt-2">
+        <DialogTitle>{isEditing ? 'Edit connection' : 'New connection'}</DialogTitle>
+        <DialogContent className="pt-2">
           <TextField
             label="Name"
             value={name}
             onChange={(event) => setName(event.target.value)}
             required
             fullWidth
-          />
-          <TextField
-            label="Description"
-            value={description}
-            onChange={(event) => setDescription(event.target.value)}
-            fullWidth
-            multiline
-            minRows={2}
+            autoFocus
           />
         </DialogContent>
         <DialogActions>
           <Button onClick={onClose}>Cancel</Button>
           <Button type="submit" variant="contained" disabled={isSubmitting}>
-            {isSubmitting ? 'Saving...' : 'Create'}
+            {isSubmitting ? 'Saving...' : isEditing ? 'Save' : 'Create'}
           </Button>
         </DialogActions>
       </form>

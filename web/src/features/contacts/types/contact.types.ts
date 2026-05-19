@@ -3,14 +3,14 @@ export type Contact = {
   clientId: string;
   connectionId: string;
   name: string;
-  phone?: string;
-  email?: string;
+  phone: string;
   createdAt: Date;
   updatedAt: Date;
 };
 
 export type CreateContactInput = {
   name: string;
-  phone?: string;
-  email?: string;
+  phone: string;
 };
+
+export type UpdateContactInput = CreateContactInput;
