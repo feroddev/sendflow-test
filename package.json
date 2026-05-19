@@ -1,36 +1,15 @@
 {
   "name": "broadcast",
   "private": true,
-  "version": "0.1.0",
-  "type": "module",
+  "version": "0.2.0",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
-    "preview": "vite preview",
-    "lint": "eslint .",
-    "firebase:emulators": "firebase emulators:start",
-    "firebase:deploy": "firebase deploy",
-    "firebase:deploy:hosting": "firebase deploy --only hosting",
+    "dev": "npm run dev --prefix web",
+    "build": "npm run build --prefix web",
+    "preview": "npm run preview --prefix web",
+    "lint": "npm run lint --prefix web",
     "functions:build": "npm run build --prefix functions",
-    "functions:serve": "npm run build --prefix functions && firebase emulators:start --only functions"
-  },
-  "dependencies": {
-    "firebase": "^11.6.0",
-    "react": "^19.1.0",
-    "react-dom": "^19.1.0",
-    "react-router-dom": "^7.5.0"
-  },
-  "devDependencies": {
-    "@eslint/js": "^9.25.0",
-    "@types/react": "^19.1.2",
-    "@types/react-dom": "^19.1.2",
-    "@vitejs/plugin-react": "^4.4.1",
-    "eslint": "^9.25.0",
-    "eslint-plugin-react-hooks": "^5.2.0",
-    "eslint-plugin-react-refresh": "^0.4.19",
-    "globals": "^16.0.0",
-    "typescript": "~5.8.3",
-    "typescript-eslint": "^8.30.1",
-    "vite": "^6.3.5"
+    "firebase:emulators": "npx firebase-tools@latest emulators:start",
+    "firebase:deploy": "npx firebase-tools@latest deploy",
+    "firebase:deploy:hosting": "npx firebase-tools@latest deploy --only hosting"
   }
 }

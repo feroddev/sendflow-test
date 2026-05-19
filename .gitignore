@@ -1,14 +1,19 @@
 # Dependencies
 node_modules/
+web/node_modules/
+functions/node_modules/
 
 # Build
 dist/
+web/dist/
 functions/lib/
 
 # Environment
 .env
 .env.local
 .env.*.local
+web/.env
+web/.env.local
 
 # Firebase
 .firebase/
@@ -34,3 +39,6 @@ npm-debug.log*
 
 # Test coverage
 coverage/
+
+# Legacy root artifacts
+/src/
