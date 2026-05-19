@@ -1,8 +1,3 @@
-import Button from '@mui/material/Button';
-import Dialog from '@mui/material/Dialog';
-import DialogActions from '@mui/material/DialogActions';
-import DialogContent from '@mui/material/DialogContent';
-import DialogTitle from '@mui/material/DialogTitle';
 import TextField from '@mui/material/TextField';
 import { useEffect, useState, type FormEvent } from 'react';
 import {
@@ -11,6 +6,7 @@ import {
 } from '@/features/contacts/services/contactService';
 import type { Contact } from '@/features/contacts/types/contact.types';
 import { useClient } from '@/features/client/hooks/useClient';
+import { FormDialog } from '@/shared/components/FormDialog';
 
 type ContactFormDialogProps = {
   open: boolean;
@@ -56,32 +52,31 @@ export function ContactFormDialog({
   }
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
-      <form onSubmit={handleSubmit}>
-        <DialogTitle>{isEditing ? 'Edit contact' : 'New contact'}</DialogTitle>
-        <DialogContent className="flex flex-col gap-4 pt-2">
-          <TextField
-            label="Name"
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            required
-            fullWidth
-          />
-          <TextField
-            label="Phone"
-            value={phone}
-            onChange={(event) => setPhone(event.target.value)}
-            required
-            fullWidth
-          />
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={onClose}>Cancel</Button>
-          <Button type="submit" variant="contained" disabled={isSubmitting}>
-            {isSubmitting ? 'Saving...' : isEditing ? 'Save' : 'Create'}
-          </Button>
-        </DialogActions>
-      </form>
-    </Dialog>
+    <FormDialog
+      open={open}
+      onClose={onClose}
+      onSubmit={handleSubmit}
+      title={isEditing ? 'Editar contato' : 'Novo contato'}
+      submitLabel={isEditing ? 'Salvar' : 'Criar'}
+      isSubmitting={isSubmitting}
+    >
+      <TextField
+        label="Nome"
+        value={name}
+        onChange={(event) => setName(event.target.value)}
+        required
+        fullWidth
+        autoFocus
+      />
+      <TextField
+        label="Telefone"
+        value={phone}
+        onChange={(event) => setPhone(event.target.value)}
+        required
+        fullWidth
+        placeholder="+55 11 99999-9999"
+        helperText="Inclua DDI e DDD quando possível."
+      />
+    </FormDialog>
   );
 }

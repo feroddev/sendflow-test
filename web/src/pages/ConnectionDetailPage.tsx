@@ -4,7 +4,6 @@ import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import IconButton from '@mui/material/IconButton';
-import Typography from '@mui/material/Typography';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ROUTES } from '@/core/config/routes';
@@ -12,6 +11,7 @@ import { ContactPanel } from '@/features/contacts/components/ContactPanel';
 import { getConnectionById } from '@/features/connections/services/connectionService';
 import { useClient } from '@/features/client/hooks/useClient';
 import type { Connection } from '@/features/connections/types/connection.types';
+import { PageHeader } from '@/shared/components/PageHeader';
 import { PageLoader } from '@/shared/components/PageLoader';
 
 export function ConnectionDetailPage() {
@@ -40,33 +40,39 @@ export function ConnectionDetailPage() {
   }, [connectionId]);
 
   if (isLoadingConnection) {
-    return <PageLoader label="Loading connection..." />;
+    return <PageLoader label="Carregando conexão..." />;
   }
 
   if (!connection || connection.clientId !== activeClientId) {
-    return <Alert severity="error">Connection not found or access denied.</Alert>;
+    return <Alert severity="error">Conexão não encontrada ou acesso negado.</Alert>;
   }
 
   return (
-    <Box className="flex flex-col gap-4">
-      <Box className="flex flex-wrap items-center justify-between gap-3">
-        <Box className="flex items-center gap-2">
-          <IconButton component={Link} to={ROUTES.connections} aria-label="Back">
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+      <PageHeader
+        title={connection.name}
+        subtitle="Gerencie os contatos desta conexão"
+        leading={
+          <IconButton
+            component={Link}
+            to={ROUTES.connections}
+            aria-label="Voltar"
+            sx={{ mt: 0.5 }}
+          >
             <ArrowBackIcon />
           </IconButton>
-          <Typography variant="h5" className="font-semibold">
-            {connection.name}
-          </Typography>
-        </Box>
-        <Button
-          component={Link}
-          to={ROUTES.connectionMessages(connection.id)}
-          variant="contained"
-          startIcon={<SendIcon />}
-        >
-          Messages
-        </Button>
-      </Box>
+        }
+        actions={
+          <Button
+            component={Link}
+            to={ROUTES.connectionMessages(connection.id)}
+            variant="contained"
+            startIcon={<SendIcon />}
+          >
+            Mensagens
+          </Button>
+        }
+      />
 
       <ContactPanel connectionId={connection.id} />
     </Box>

@@ -2,14 +2,15 @@ import AddIcon from '@mui/icons-material/Add';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import Paper from '@mui/material/Paper';
-import Typography from '@mui/material/Typography';
 import { useState } from 'react';
 import type { Connection } from '@/features/connections/types/connection.types';
 import { ConnectionFormDialog } from '@/features/connections/components/ConnectionFormDialog';
 import { ConnectionList } from '@/features/connections/components/ConnectionList';
 import { useConnections } from '@/features/connections/hooks/useConnections';
 import { useClient } from '@/features/client/hooks/useClient';
+import { ListCard } from '@/shared/components/ListCard';
+import { PageHeader } from '@/shared/components/PageHeader';
+import { getFirestoreErrorMessage } from '@/shared/utils/firestoreError';
 
 export function ConnectionsPage() {
   const { activeMembership } = useClient();
@@ -25,28 +26,26 @@ export function ConnectionsPage() {
   }
 
   return (
-    <Box className="flex flex-col gap-4">
-      <Box className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <Typography variant="h4" className="font-semibold">
-            Connections
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            Tenant: {activeMembership?.clientName}
-          </Typography>
-        </div>
-        <Button
-          variant="contained"
-          startIcon={<AddIcon />}
-          onClick={() => setIsDialogOpen(true)}
-        >
-          New connection
-        </Button>
-      </Box>
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+      <PageHeader
+        title="Conexões"
+        subtitle={`Cliente: ${activeMembership?.clientName ?? '—'}`}
+        actions={
+          <Button
+            variant="contained"
+            startIcon={<AddIcon />}
+            onClick={() => setIsDialogOpen(true)}
+          >
+            Nova conexão
+          </Button>
+        }
+      />
 
-      {error && <Alert severity="error">{error.message}</Alert>}
+      {error && (
+        <Alert severity="error">{getFirestoreErrorMessage(error)}</Alert>
+      )}
 
-      <Paper className="p-4 shadow-sm">
+      <ListCard>
         <ConnectionList
           connections={connections}
           isLoading={isLoading}
@@ -54,8 +53,9 @@ export function ConnectionsPage() {
             setEditingConnection(connection);
             setIsDialogOpen(true);
           }}
+          onCreate={() => setIsDialogOpen(true)}
         />
-      </Paper>
+      </ListCard>
 
       <ConnectionFormDialog
         open={isDialogOpen}

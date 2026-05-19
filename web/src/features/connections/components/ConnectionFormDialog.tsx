@@ -1,8 +1,4 @@
-import Button from '@mui/material/Button';
-import Dialog from '@mui/material/Dialog';
-import DialogActions from '@mui/material/DialogActions';
-import DialogContent from '@mui/material/DialogContent';
-import DialogTitle from '@mui/material/DialogTitle';
+import Alert from '@mui/material/Alert';
 import TextField from '@mui/material/TextField';
 import { useEffect, useState, type FormEvent } from 'react';
 import {
@@ -11,6 +7,8 @@ import {
 } from '@/features/connections/services/connectionService';
 import type { Connection } from '@/features/connections/types/connection.types';
 import { useClient } from '@/features/client/hooks/useClient';
+import { FormDialog } from '@/shared/components/FormDialog';
+import { getFirestoreErrorMessage } from '@/shared/utils/firestoreError';
 
 type ConnectionFormDialogProps = {
   open: boolean;
@@ -26,19 +24,25 @@ export function ConnectionFormDialog({
   const { activeClientId } = useClient();
   const [name, setName] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const isEditing = Boolean(connection);
 
   useEffect(() => {
     if (open) {
       setName(connection?.name ?? '');
+      setError(null);
     }
   }, [open, connection]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!activeClientId) return;
+    if (!activeClientId) {
+      setError('Nenhum cliente ativo. Crie ou selecione um workspace.');
+      return;
+    }
 
     setIsSubmitting(true);
+    setError(null);
     try {
       if (connection) {
         await updateConnection(connection.id, { name });
@@ -46,32 +50,37 @@ export function ConnectionFormDialog({
         await createConnection(activeClientId, { name });
       }
       onClose();
+    } catch (submitError) {
+      setError(
+        submitError instanceof Error
+          ? getFirestoreErrorMessage(submitError)
+          : 'Não foi possível salvar a conexão.',
+      );
     } finally {
       setIsSubmitting(false);
     }
   }
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
-      <form onSubmit={handleSubmit}>
-        <DialogTitle>{isEditing ? 'Edit connection' : 'New connection'}</DialogTitle>
-        <DialogContent className="pt-2">
-          <TextField
-            label="Name"
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            required
-            fullWidth
-            autoFocus
-          />
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={onClose}>Cancel</Button>
-          <Button type="submit" variant="contained" disabled={isSubmitting}>
-            {isSubmitting ? 'Saving...' : isEditing ? 'Save' : 'Create'}
-          </Button>
-        </DialogActions>
-      </form>
-    </Dialog>
+    <FormDialog
+      open={open}
+      onClose={onClose}
+      onSubmit={handleSubmit}
+      title={isEditing ? 'Editar conexão' : 'Nova conexão'}
+      submitLabel={isEditing ? 'Salvar' : 'Criar'}
+      isSubmitting={isSubmitting}
+    >
+      {error && <Alert severity="error">{error}</Alert>}
+      <TextField
+        label="Nome da conexão"
+        value={name}
+        onChange={(event) => setName(event.target.value)}
+        required
+        fullWidth
+        autoFocus
+        placeholder="Ex.: WhatsApp vendas"
+        helperText="Identifique esta conexão no painel do cliente."
+      />
+    </FormDialog>
   );
 }
