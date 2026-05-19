@@ -3,7 +3,6 @@ import {
   collection,
   deleteDoc,
   doc,
-  orderBy,
   query,
   Timestamp,
   updateDoc,
@@ -46,8 +45,6 @@ export const buildMessagesQuery = (
   if (statusFilter !== 'all') {
     constraints.push(where('status', '==', statusFilter));
   }
-
-  constraints.push(orderBy('createdAt', 'desc'));
 
   return query(
     collection(getFirestoreInstance(), COLLECTIONS.messages),

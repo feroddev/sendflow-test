@@ -4,7 +4,6 @@ import {
   deleteDoc,
   doc,
   getDoc,
-  orderBy,
   query,
   Timestamp,
   updateDoc,
@@ -26,7 +25,6 @@ export const buildConnectionsQuery = (clientId: string) =>
   query(
     collection(getFirestoreInstance(), COLLECTIONS.connections),
     where('clientId', '==', clientId),
-    orderBy('createdAt', 'desc'),
   );
 
 export const getConnectionById = async (

@@ -4,6 +4,7 @@ import { mapMessageDocument } from '@/features/messages/mappers/messageMappers';
 import type { MessageStatusFilter } from '@/features/messages/types/message.types';
 import { useClient } from '@/features/client/hooks/useClient';
 import { useRealtimeQuery } from '@/shared/hooks/useRealtimeQuery';
+import { sortByCreatedAtDesc } from '@/shared/utils/firestoreError';
 
 export function useMessages(
   connectionId: string | undefined,
@@ -16,5 +17,12 @@ export function useMessages(
     return buildMessagesQuery(activeClientId, connectionId, statusFilter);
   }, [activeClientId, connectionId, statusFilter]);
 
-  return useRealtimeQuery(messagesQuery, mapMessageDocument);
+  const { data, isLoading, error } = useRealtimeQuery(
+    messagesQuery,
+    mapMessageDocument,
+  );
+
+  const sortedData = useMemo(() => sortByCreatedAtDesc(data), [data]);
+
+  return { data: sortedData, isLoading, error };
 }

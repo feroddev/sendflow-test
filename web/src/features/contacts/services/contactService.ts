@@ -3,7 +3,6 @@ import {
   collection,
   deleteDoc,
   doc,
-  orderBy,
   query,
   Timestamp,
   updateDoc,
@@ -23,7 +22,6 @@ export const buildContactsQuery = (clientId: string, connectionId: string) =>
     collection(getFirestoreInstance(), COLLECTIONS.contacts),
     where('clientId', '==', clientId),
     where('connectionId', '==', connectionId),
-    orderBy('createdAt', 'desc'),
   );
 
 export const createContact = async (
