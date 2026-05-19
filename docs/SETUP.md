@@ -3,69 +3,54 @@
 ## Prerequisites
 
 - Node.js >= 20
-- Firebase CLI (`npx firebase-tools@latest`)
-- Firebase project with Auth, Firestore, Functions, and Hosting enabled
+- Firebase CLI: `npx firebase-tools@latest`
 
-## 1. Install dependencies
+## Install
 
 ```bash
-npm install
+cd web && npm install && cd ..
 cd functions && npm install && cd ..
 ```
 
-## 2. Firebase project
+## Firebase project
 
 1. Create a project in [Firebase Console](https://console.firebase.google.com/).
-2. Update `.firebaserc` with your project ID:
+2. Update `.firebaserc` with your project ID.
+3. `npx firebase-tools@latest use --add YOUR_PROJECT_ID`
 
-```json
-{
-  "projects": {
-    "default": "your-project-id"
-  }
-}
-```
-
-3. Link the CLI:
+## Web environment
 
 ```bash
-npx firebase-tools@latest use --add your-project-id
+cp web/.env.example web/.env
 ```
 
-## 3. Web app environment
+Fill values from Firebase Console → Project settings → Web app.
 
-1. Copy `.env.example` to `.env`.
-2. Fill values from Firebase Console → Project settings → Your apps → Web app.
+## Enable services
 
-## 4. Enable Authentication
+- **Authentication:** Email/Password (or providers you need)
+- **Firestore:** production mode with deployed rules
+- **Hosting:** deploys `web/dist`
 
-In Firebase Console → Authentication → Sign-in method, enable **Email/Password** (or providers you need).
-
-## 5. Local development
+## Development
 
 ```bash
-# Frontend only (without Firebase)
+# From repository root
 npm run dev
 
-# Firebase emulators (Auth, Firestore, Functions, Hosting)
-npx firebase-tools@latest emulators:start
+# Emulators (Auth, Firestore, Functions, Hosting)
+npm run firebase:emulators
 ```
 
-Point `.env` to emulator settings when using emulators (optional).
-
-## 6. Build and deploy
+## Build & deploy
 
 ```bash
 npm run build
-npx firebase-tools@latest deploy
+npm run firebase:deploy
 ```
 
-Deploy only hosting:
+Hosting only:
 
 ```bash
 npm run firebase:deploy:hosting
 ```
-
-## Project structure
-
-See [ARCHITECTURE.md](./ARCHITECTURE.md) and [CONVENTIONS.md](./CONVENTIONS.md).

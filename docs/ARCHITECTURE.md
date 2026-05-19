@@ -1,88 +1,72 @@
-# Broadcast — Architecture
+# Broadcast — Architecture (SaaS)
 
 ## Overview
 
-Broadcast is a React + TypeScript SPA backed by Firebase (Auth, Firestore, Cloud Functions) and deployed on Firebase Hosting.
+Multi-tenant SaaS application: each **client** (tenant) owns **connections**; each connection owns **contacts** and **messages**. Data is isolated per tenant via `clientId` on every document and Firestore Security Rules.
 
-The codebase follows **feature-based modular architecture** with clear separation between UI, domain logic, and infrastructure.
+**Stack:** React + TypeScript (Vite) in `web/`, Cloud Functions in `functions/`, Firebase Auth, Firestore (real-time), Hosting.
 
-## Layering
-
-```
-src/
-├── app/          # Application shell: providers, routing, guards
-├── core/         # Cross-cutting infrastructure (Firebase, env, routes)
-├── features/     # Business capabilities (auth, broadcast, ...)
-├── pages/        # Route-level composition (thin)
-└── shared/       # Reusable UI and utilities without business rules
-```
-
-### Responsibilities
-
-| Layer | Responsibility | May import from |
-|-------|----------------|-----------------|
-| `app` | Bootstrap, global providers, routing | `core`, `features`, `pages`, `shared` |
-| `core` | Firebase SDK, env, constants | — |
-| `features` | Domain logic per capability | `core`, `shared` |
-| `pages` | Screen layout and feature composition | `features`, `shared` |
-| `shared` | Generic UI/helpers | — |
-
-**Rule:** `features` must not import from other `features` directly. Share through `core` or events/services when needed.
-
-## Feature module structure
-
-Each feature under `src/features/<name>/` should follow:
+## Repository layout
 
 ```
-features/<name>/
-├── components/     # UI specific to the feature
-├── context/        # React context (if needed)
-├── hooks/          # Feature hooks
-├── repositories/   # Firestore/data access
-├── services/       # Business operations
-├── types/          # TypeScript types
-└── index.ts        # Public API of the feature
+/
+├── web/                 # Frontend (Vite + React + MUI + Tailwind)
+├── functions/           # Cloud Functions (TypeScript)
+├── firebase.json
+├── firestore.rules
+└── docs/
 ```
 
-Import from `@/features/<name>` only through `index.ts` when exposing public APIs.
+## Paradigm
 
-## Data flow
+- **Functional only:** pure functions, hooks, no classes.
+- **Feature modules:** colocated types, mappers, services, hooks, components.
+- **Real-time:** `onSnapshot` via `useRealtimeQuery` hook.
 
-1. **Pages** compose feature components and hooks.
-2. **Hooks** orchestrate UI state and call services.
-3. **Services** implement use cases (validation, orchestration).
-4. **Repositories** encapsulate Firestore queries and converters.
+## Firestore model (flat collections — no subcollections)
 
-## Firebase
+| Collection | Key fields | Purpose |
+|------------|------------|---------|
+| `clients` | `name`, `createdBy`, `createdAt` | Tenant workspace |
+| `clientMembers` | `userId`, `clientId`, `role`, `clientName` | User ↔ tenant access (`id = userId_clientId`) |
+| `connections` | `clientId`, `name`, ... | Channel per tenant |
+| `contacts` | `clientId`, `connectionId`, ... | Contacts per connection |
+| `messages` | `clientId`, `connectionId`, ... | Messages per connection |
 
-| Service | Usage |
-|---------|--------|
-| Auth | User sessions, protected routes |
-| Firestore | Broadcast documents (`broadcasts` collection) |
-| Functions | Server-side jobs and HTTP endpoints |
-| Hosting | SPA static assets from `dist/` |
+Every query filters by `clientId` (and `connectionId` when scoped). Rules use `exists(clientMembers/{uid_clientId})` for O(1) tenant checks.
 
-### Collections (initial)
+## Frontend layers (`web/src`)
 
-- `broadcasts` — broadcast messages with status lifecycle
+| Layer | Responsibility |
+|-------|----------------|
+| `app/` | Router, providers, route guards |
+| `core/` | Firebase, env, collection names |
+| `features/` | Domain: auth, client, connections, contacts, messages |
+| `pages/` | Route screens (thin) |
+| `shared/` | Theme, generic hooks, shell UI |
+
+**Rule:** features do not import from other features directly.
+
+## UI
+
+- **MUI:** components (Button, Dialog, List, AppBar, …)
+- **Tailwind:** layout/spacing utilities (`className` on containers)
+
+## Tenant flow
+
+1. User signs in (Auth).
+2. `ClientProvider` subscribes to `clientMembers` where `userId == uid` (real-time).
+3. User selects or creates a client (tenant).
+4. Connections / contacts / messages load with `clientId` (+ `connectionId`) filters.
 
 ## Security
 
-- Firestore rules in `firestore.rules` enforce ownership on writes.
-- Never expose Admin SDK or secrets in the client.
-- Use `.env` for web config (see `.env.example`).
+- Client A cannot read/write documents where `clientId` does not match a membership.
+- `clientMembers` document ID must be `{userId}_{clientId}` on create.
 
-## Naming conventions
+## Adding features
 
-- Files: `kebab-case` or `camelCase` for React components in `PascalCase.tsx`
-- Variables/functions: `camelCase`
-- Types/interfaces: `PascalCase`
-- Constants: `SCREAMING_SNAKE_CASE` in dedicated config files
-
-## Adding a new feature
-
-1. Create `src/features/<feature-name>/` with the module structure above.
-2. Add types and repository/service layers before UI.
-3. Expose a minimal public API via `index.ts`.
-4. Add routes in `src/app/router/AppRouter.tsx`.
-5. Update Firestore rules and indexes if new collections are introduced.
+1. Add flat collection + `clientId` field.
+2. Extend `firestore.rules` and `firestore.indexes.json`.
+3. Create `web/src/features/<name>/` with mappers, services, hooks.
+4. Use `useRealtimeQuery` for live lists.

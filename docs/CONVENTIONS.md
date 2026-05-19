@@ -1,41 +1,36 @@
 # Broadcast — Conventions
 
+## Paradigm
+
+- Use **functions** and **hooks**, not classes.
+- Prefer pure mappers and services (`export const fn = () => ...`).
+- Keep components focused on rendering and local UI state.
+
 ## TypeScript
 
-- Enable strict mode; avoid `any`.
-- Prefer `type` for object shapes; use `interface` when extending is needed.
-- Use path alias `@/` for imports from `src/`.
+- Strict mode enabled.
+- Path alias: `@/` → `web/src/`.
 
-## React
+## Firestore
 
-- Functional components only.
-- Colocate feature-specific components inside the feature folder.
-- Keep pages thin — no business logic in `pages/`.
-- Context per feature when state is shared across multiple components in that feature.
+- **No subcollections** — use top-level collections + `clientId` / `connectionId`.
+- Always include `clientId` on tenant-scoped documents.
+- Use mappers in `features/*/mappers/` for `toFirestore` / `fromFirestore`.
 
-## Firebase client
+## Real-time
 
-- Initialize SDK only in `src/core/firebase/`.
-- Access Auth/Firestore through getters to support lazy initialization.
-- Use Firestore converters in repositories for type-safe documents.
+- Subscribe with `useRealtimeQuery` or `onSnapshot` in services.
+- Unsubscribe in `useEffect` cleanup.
 
-## Cloud Functions
+## UI
 
-- Source lives in `functions/src/`.
-- One exported function per file when the codebase grows.
-- Use `firebase-functions/v2` APIs.
+- **MUI** for interactive components.
+- **Tailwind** for layout (`flex`, `gap`, `p-4`, etc.) via `className`.
 
 ## Commits
 
-Follow Conventional Commits:
-
-- `feat:` new functionality
-- `fix:` bug fix
-- `refactor:` internal improvement
-- `docs:` documentation
-- `chore:` tooling and maintenance
+`feat:` | `fix:` | `refactor:` | `docs:` | `chore:`
 
 ## Tests (when added)
 
-- Unit tests next to the module or under `__tests__/`.
-- Describe test cases in English.
+Describe cases in **English**.

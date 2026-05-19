@@ -1,38 +1,36 @@
 # Broadcast
 
-Practical project for building a scalable broadcast management application with React, TypeScript, and Firebase.
+SaaS platform for managing connections, contacts and messages per client (tenant). Built with React, TypeScript, Material UI, Tailwind CSS and Firebase.
 
-## Stack
+## Structure
 
-- **Frontend:** React 19, TypeScript, Vite, React Router
-- **Backend:** Firebase Auth, Firestore, Cloud Functions
-- **Hosting:** Firebase Hosting (SPA)
+| Folder | Description |
+|--------|-------------|
+| `web/` | Frontend (Vite, React, MUI, Tailwind) |
+| `functions/` | Firebase Cloud Functions |
+| `docs/` | Architecture and setup guides |
 
 ## Quick start
 
 ```bash
-npm install
-cp .env.example .env   # configure Firebase web credentials
+cd web && npm install && cp .env.example .env
+cd ../functions && npm install && cd ..
 npm run dev
 ```
 
-See [docs/SETUP.md](./docs/SETUP.md) for full setup and deployment instructions.
+See [docs/SETUP.md](./docs/SETUP.md) and [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md).
 
-## Documentation
+## Scripts (from root)
 
-- [Architecture](./docs/ARCHITECTURE.md)
-- [Conventions](./docs/CONVENTIONS.md)
-- [Setup & Deploy](./docs/SETUP.md)
+| Command | Description |
+|---------|-------------|
+| `npm run dev` | Vite dev server (`web/`) |
+| `npm run build` | Production build → `web/dist` |
+| `npm run firebase:emulators` | Local Firebase emulators |
+| `npm run firebase:deploy` | Deploy rules, functions, hosting |
 
-## Scripts
+## Multi-tenancy
 
-| Script | Description |
-|--------|-------------|
-| `npm run dev` | Start Vite dev server |
-| `npm run build` | Production build to `dist/` |
-| `npm run firebase:emulators` | Start Firebase emulators |
-| `npm run firebase:deploy` | Deploy all Firebase services |
-
-## License
-
-Private — practical assessment project.
+- Each **client** is an isolated tenant.
+- **Connections** → **contacts** & **messages** scoped by `clientId` + `connectionId`.
+- Firestore rules block cross-tenant access.
