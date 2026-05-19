@@ -39,8 +39,7 @@ export function useRealtimeQuery<T>(
     );
 
     return unsubscribe;
-    // mapDocument is a stable module-level function
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- mapDocument é estável (nível de módulo)
   }, [query]);
 
   return { data, isLoading, error };

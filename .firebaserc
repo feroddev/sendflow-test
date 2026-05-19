@@ -1,5 +1,8 @@
 {
   "projects": {
-    "default": "your-firebase-project-id"
-  }
+    "default": "sendflow-test-3f8bd",
+    "production": "sendflow-test-3f8bd"
+  },
+  "targets": {},
+  "etags": {}
 }
