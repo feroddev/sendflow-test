@@ -17,16 +17,29 @@ export function ClientSwitcher() {
   }
 
   return (
-    <FormControl size="small" className="min-w-48">
-      <InputLabel id="client-switcher-label" className="text-white">
-        Client
-      </InputLabel>
+    <FormControl
+      size="small"
+      sx={{
+        minWidth: 180,
+        '& .MuiInputLabel-root': { color: 'rgba(255,255,255,0.75)' },
+        '& .MuiInputLabel-root.Mui-focused': { color: '#fff' },
+        '& .MuiOutlinedInput-notchedOutline': { borderColor: 'rgba(255,255,255,0.35)' },
+        '& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline': {
+          borderColor: 'rgba(255,255,255,0.6)',
+        },
+        '& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline': {
+          borderColor: '#fff',
+        },
+        '& .MuiSelect-select': { color: '#fff', py: 1 },
+        '& .MuiSvgIcon-root': { color: 'rgba(255,255,255,0.85)' },
+      }}
+    >
+      <InputLabel id="client-switcher-label">Cliente</InputLabel>
       <Select
         labelId="client-switcher-label"
         value={activeClientId ?? ''}
-        label="Client"
+        label="Cliente"
         onChange={handleChange}
-        className="bg-white/10 text-white"
       >
         {memberships.map((membership) => (
           <MenuItem key={membership.clientId} value={membership.clientId}>

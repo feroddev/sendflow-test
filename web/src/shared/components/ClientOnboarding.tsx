@@ -1,12 +1,11 @@
 import Alert from '@mui/material/Alert';
-import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import Paper from '@mui/material/Paper';
+import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
-import Typography from '@mui/material/Typography';
 import { useState, type FormEvent } from 'react';
 import { isFirebaseConfigured } from '@/core/config/env';
 import { useClient } from '@/features/client/hooks/useClient';
+import { AuthCard } from '@/shared/components/AuthCard';
 
 export function ClientOnboarding() {
   const { createClient } = useClient();
@@ -23,47 +22,45 @@ export function ClientOnboarding() {
       await createClient(name);
       setName('');
     } catch {
-      setError('Could not create client. Try again.');
+      setError('Não foi possível criar o cliente. Tente novamente.');
     } finally {
       setIsSubmitting(false);
     }
   }
 
   return (
-    <Box className="flex min-h-screen items-center justify-center p-4">
-      <Paper className="w-full max-w-md p-6 shadow-lg">
-        <Typography variant="h5" gutterBottom>
-          Create your workspace
-        </Typography>
-        <Typography variant="body2" color="text.secondary" className="mb-4">
-          Each client (tenant) has isolated connections, contacts and messages.
-        </Typography>
+    <AuthCard
+      title="Crie seu workspace"
+      subtitle="Cada cliente (tenant) tem conexões, contatos e mensagens isolados."
+    >
+      {!isFirebaseConfigured && (
+        <Alert severity="warning" sx={{ mb: 2 }}>
+          Configure o Firebase em <code>web/.env</code> antes de continuar.
+        </Alert>
+      )}
 
-        {!isFirebaseConfigured && (
-          <Alert severity="warning" className="mb-4">
-            Configure Firebase in <code>web/.env</code> before continuing.
-          </Alert>
-        )}
-
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <TextField
-            label="Client name"
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            required
-            disabled={!isFirebaseConfigured || isSubmitting}
-            fullWidth
-          />
-          {error && <Alert severity="error">{error}</Alert>}
-          <Button
-            type="submit"
-            variant="contained"
-            disabled={!isFirebaseConfigured || isSubmitting}
-          >
-            {isSubmitting ? 'Creating...' : 'Create client'}
-          </Button>
-        </form>
-      </Paper>
-    </Box>
+      <Stack component="form" onSubmit={handleSubmit} spacing={2.5} noValidate>
+        <TextField
+          label="Nome do cliente"
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          required
+          disabled={!isFirebaseConfigured || isSubmitting}
+          fullWidth
+          autoFocus
+          placeholder="Ex.: Minha empresa"
+        />
+        {error && <Alert severity="error">{error}</Alert>}
+        <Button
+          type="submit"
+          variant="contained"
+          size="large"
+          fullWidth
+          disabled={!isFirebaseConfigured || isSubmitting}
+        >
+          {isSubmitting ? 'Criando...' : 'Criar cliente'}
+        </Button>
+      </Stack>
+    </AuthCard>
   );
 }

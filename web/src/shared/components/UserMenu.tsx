@@ -1,22 +1,41 @@
+import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
+import Typography from '@mui/material/Typography';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 
 export function UserMenu() {
   const { user, signOut } = useAuth();
 
   return (
-    <div className="flex items-center gap-3">
-      <span className="hidden text-sm text-slate-200 sm:inline">
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+      <Typography
+        variant="body2"
+        sx={{
+          display: { xs: 'none', sm: 'block' },
+          color: 'rgba(255,255,255,0.85)',
+          maxWidth: 200,
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
+          whiteSpace: 'nowrap',
+        }}
+      >
         {user?.email}
-      </span>
+      </Typography>
       <Button
         variant="outlined"
         size="small"
-        className="border-white/40 text-white"
         onClick={() => signOut()}
+        sx={{
+          color: '#fff',
+          borderColor: 'rgba(255,255,255,0.4)',
+          '&:hover': {
+            borderColor: '#fff',
+            bgcolor: 'rgba(255,255,255,0.08)',
+          },
+        }}
       >
-        Sign out
+        Sair
       </Button>
-    </div>
+    </Box>
   );
 }

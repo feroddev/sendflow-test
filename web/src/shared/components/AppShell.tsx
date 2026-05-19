@@ -13,17 +13,21 @@ type AppShellProps = {
 
 export function AppShell({ children }: AppShellProps) {
   return (
-    <Box className="flex min-h-screen flex-col bg-slate-50">
-      <AppBar position="static" elevation={0} className="bg-slate-900">
-        <Toolbar className="flex flex-wrap gap-3">
-          <Typography variant="h6" className="grow font-semibold tracking-wide">
+    <Box sx={{ display: 'flex', minHeight: '100vh', flexDirection: 'column' }}>
+      <AppBar position="static" elevation={0}>
+        <Toolbar sx={{ flexWrap: 'wrap', gap: 2, py: 1 }}>
+          <Typography
+            variant="h6"
+            component="span"
+            sx={{ flexGrow: 1, fontWeight: 700, letterSpacing: '-0.02em' }}
+          >
             Broadcast
           </Typography>
           <ClientSwitcher />
           <UserMenu />
         </Toolbar>
       </AppBar>
-      <Container maxWidth="lg" className="flex-1 py-6">
+      <Container maxWidth="lg" sx={{ flex: 1, py: { xs: 3, sm: 4 } }}>
         {children}
       </Container>
     </Box>

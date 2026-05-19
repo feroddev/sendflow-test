@@ -7,7 +7,7 @@ export function ProtectedRoute() {
   const { user, isLoading } = useAuth();
 
   if (isLoading) {
-    return <PageLoader label="Loading session..." />;
+    return <PageLoader label="Carregando sessão..." />;
   }
 
   if (!user) {

@@ -8,7 +8,7 @@ export function TenantRoute() {
   const { memberships, isLoading, activeClientId } = useClient();
 
   if (isLoading) {
-    return <PageLoader label="Loading tenant..." />;
+    return <PageLoader label="Carregando cliente..." />;
   }
 
   if (!memberships.length || !activeClientId) {
