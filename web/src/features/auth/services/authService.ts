@@ -1,4 +1,5 @@
 import {
+  createUserWithEmailAndPassword,
   onAuthStateChanged,
   signInWithEmailAndPassword,
   signOut,
@@ -21,5 +22,8 @@ export const subscribeToAuth = (callback: (user: AuthUser | null) => void) =>
 
 export const signInWithEmail = (email: string, password: string) =>
   signInWithEmailAndPassword(getAuthInstance(), email, password);
+
+export const signUpWithEmail = (email: string, password: string) =>
+  createUserWithEmailAndPassword(getAuthInstance(), email, password);
 
 export const signOutUser = () => signOut(getAuthInstance());

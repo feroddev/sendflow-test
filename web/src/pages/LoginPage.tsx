@@ -1,11 +1,12 @@
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
+import Link from '@mui/material/Link';
 import Paper from '@mui/material/Paper';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { useState, type FormEvent } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Link as RouterLink, Navigate } from 'react-router-dom';
 import { ROUTES } from '@/core/config/routes';
 import { isFirebaseConfigured } from '@/core/config/env';
 import { useAuth } from '@/features/auth/hooks/useAuth';
@@ -78,6 +79,13 @@ export function LoginPage() {
             {isSubmitting ? 'Signing in...' : 'Sign in'}
           </Button>
         </form>
+
+        <Typography variant="body2" className="mt-4 text-center">
+          No account yet?{' '}
+          <Link component={RouterLink} to={ROUTES.register}>
+            Create account
+          </Link>
+        </Typography>
       </Paper>
     </Box>
   );

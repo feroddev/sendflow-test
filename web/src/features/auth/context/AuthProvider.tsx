@@ -7,6 +7,7 @@ import {
 import {
   signInWithEmail,
   signOutUser,
+  signUpWithEmail,
   subscribeToAuth,
 } from '@/features/auth/services/authService';
 import type { AuthUser } from '@/features/auth/types/auth.types';
@@ -37,6 +38,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
       isLoading,
       signIn: async (email, password) => {
         await signInWithEmail(email, password);
+      },
+      signUp: async (email, password) => {
+        await signUpWithEmail(email, password);
       },
       signOut: signOutUser,
     }),
