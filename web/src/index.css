@@ -2,10 +2,23 @@
 
 @layer base {
   body {
-    @apply m-0 min-h-screen bg-slate-50 text-slate-900;
+    @apply m-0 min-h-screen text-slate-900 antialiased;
+    background-color: #f1f5f9;
   }
 
   #root {
     @apply min-h-screen;
+  }
+
+  /* Foco: sem outline duplo no MUI; outline acessível em links e botões nativos */
+  .MuiInputBase-input:focus,
+  .MuiInputBase-input:focus-visible {
+    outline: none;
+  }
+
+  a:focus-visible,
+  button:focus-visible:not(.MuiButtonBase-root) {
+    outline: 2px solid #64748b;
+    outline-offset: 2px;
   }
 }
